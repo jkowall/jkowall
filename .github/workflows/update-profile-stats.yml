@@ -1,8 +1,8 @@
-name: Update profile stats
+name: Update profile
 
-# Regenerates the SVG cards in assets/ from the GitHub API. The README links
-# these files directly so star counts and stats do not depend on shields.io,
-# Vercel, or Heroku being up when someone opens the profile.
+# Redraws the year as a dive and refreshes the Jaeger pull requests in
+# README.md. If GitHub's API doesn't answer, the job fails without changing
+# anything, so the profile keeps yesterday's version.
 on:
   schedule:
     - cron: "15 12 * * *"
@@ -16,22 +16,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Render stat images
+      - name: Update the README and the dive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_profile_assets.py
-      - name: Commit images
+      - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets
+          git add README.md assets
           if git diff --cached --quiet; then
-            echo "Stats unchanged."
+            echo "Nothing new."
             exit 0
           fi
-          git commit -m "chore: refresh profile stat images"
+          git commit -m "chore: refresh the profile"
           git push

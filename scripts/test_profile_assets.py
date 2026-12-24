@@ -1,161 +1,235 @@
 #!/usr/bin/env python3
-"""Unit tests for profile SVG rendering. No network."""
+"""Unit tests for the daily profile job, and checks on the README itself. No network."""
 
 from __future__ import annotations
 
+import io
+import json
+import re
 import sys
+import tempfile
 import unittest
+import urllib.error
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import generate_profile_assets as profile
 
+SVG = "{http://www.w3.org/2000/svg}"
+FIRST_DAY = date(2025, 12, 25)
 
-class ProfileAssetTests(unittest.TestCase):
-    def test_compact_metric_matches_shields_rounding(self) -> None:
-        self.assertEqual(profile.compact_metric(8), "8")
-        self.assertEqual(profile.compact_metric(1532), "1.5k")
-        self.assertEqual(profile.compact_metric(7651), "7.7k")
-        self.assertEqual(profile.compact_metric(13845), "14k")
-        self.assertEqual(profile.compact_metric(23278), "23k")
 
-    def test_rank_matches_previous_card_grade(self) -> None:
-        level, percentile = profile.calculate_rank(
-            commits=1333,
-            prs=595,
-            issues=165,
-            reviews=269,
-            stars=8,
-            followers=91,
+def pull(repo: str, number: int, title: str, merged: str) -> dict:
+    return {
+        "repository_url": f"https://api.github.com/repos/jaegertracing/{repo}",
+        "html_url": f"https://github.com/jaegertracing/{repo}/pull/{number}",
+        "number": number,
+        "title": title,
+        "pull_request": {"merged_at": f"{merged}T12:00:00Z"},
+    }
+
+
+class PullRequestTests(unittest.TestCase):
+    def test_titles_lose_their_prefix_and_issue_number(self) -> None:
+        for title, plain in {
+            "fix(search): keep the scroll position. Fixes #12": "Keep the scroll position",
+            "[docs] add a `sampling` page (#34)": "Add a sampling page",
+            "feat!: Drop Go 1.24": "Drop Go 1.24",
+            "Render zero-duration traces": "Render zero-duration traces",
+        }.items():
+            self.assertEqual(profile.plain_title(title), plain)
+
+    def test_titles_cannot_add_markdown_or_html(self) -> None:
+        text = profile.markdown_text("a](https://evil.example) <img src=x> *b* _c_")
+        self.assertEqual(re.findall(r"(?<!\\)[\[\]<>*_]", text), [])
+
+    def test_latest_takes_the_newest_from_each_repository(self) -> None:
+        items = [
+            pull("jaeger", 1, "fix: older", "2026-12-01"),
+            pull("documentation", 2, "docs: newest", "2026-12-20"),
+            pull("documentation", 3, "docs: second newest", "2026-12-19"),
+            pull("jaeger", 4, "fix: newer", "2026-12-13"),
+        ]
+        self.assertEqual([item["number"] for item in profile.latest(items, 2)], [2, 4])
+
+    def test_latest_skips_housekeeping_and_other_repositories(self) -> None:
+        items = [
+            pull("jaeger-ui", 1, "fix(deps): Bump vite to 8.3.7", "2026-12-24"),
+            pull("jaeger-ui", 2, "test(plexus): Cover ZoomManager behavior", "2026-12-23"),
+            pull("jaeger", 3, "chore(demo): Remove hosted-demo operations", "2026-12-22"),
+            pull("jaeger-demo", 4, "fix: Explain the restart annotation", "2026-12-21"),
+            pull("jaeger", 5, "fix: Bound requests before decoding", "2026-12-01"),
+        ]
+        self.assertEqual([item["number"] for item in profile.latest(items, 1)], [5])
+        with self.assertRaises(SystemExit):
+            profile.latest(items, 2)
+
+    def test_block_reads_as_written(self) -> None:
+        wrote = {
+            "total_count": 1295,
+            "items": [
+                pull("documentation", 1230, "fix(release): Show 2.20 as 2.20", "2026-12-20"),
+                pull("jaeger", 10450, "fix(storage): Distinguish write errors", "2026-12-13"),
+            ],
+        }
+        reviewed = {"total_count": 366, "items": [pull("jaeger-ui", 5089, "fix: render traces", "2026-12-24")]}
+        self.assertEqual(
+            profile.pulls_block(wrote, reviewed),
+            "In the past year I got 1,295 Jaeger pull requests merged and reviewed 366 by other people."
+            " The latest:\n\n"
+            "- [Show 2.20 as 2.20](https://github.com/jaegertracing/documentation/pull/1230), merged December 20\n"
+            "- [Distinguish write errors](https://github.com/jaegertracing/jaeger/pull/10450), merged December 13\n"
+            "- [Render traces](https://github.com/jaegertracing/jaeger-ui/pull/5089), which I reviewed,"
+            " merged December 24",
         )
-        self.assertEqual(level, "A-")
-        self.assertGreater(percentile, 25)
-        self.assertLessEqual(percentile, 37.5)
 
-    def test_current_streak_ignores_an_empty_today(self) -> None:
-        today = date(2026, 10, 11)
-        counts = {
-            "2026-09-01": 2,
-            "2026-10-09": 4,
-            "2026-10-10": 3,
-            "2026-10-11": 0,
-        }
-        result = profile.streaks(counts, date(2026, 9, 1), today)
-        self.assertEqual(result["current_days"], 2)
-        self.assertEqual(result["current_start"], date(2026, 10, 9))
-        self.assertEqual(result["current_end"], date(2026, 10, 10))
-        self.assertEqual(result["longest_days"], 2)
-        self.assertEqual(result["total"], 9)
 
-    def test_longest_streak_spans_a_gap(self) -> None:
-        counts = {
-            "2026-10-01": 1,
-            "2026-10-02": 1,
-            "2026-10-03": 1,
-            "2026-10-04": 0,
-            "2026-10-05": 1,
-        }
-        result = profile.streaks(counts, date(2026, 10, 1), date(2026, 10, 5))
-        self.assertEqual(result["longest_days"], 3)
-        self.assertEqual(result["longest_start"], date(2026, 10, 1))
-        self.assertEqual(result["longest_end"], date(2026, 10, 3))
-        self.assertEqual(result["current_days"], 1)
+class DiveTests(unittest.TestCase):
+    def test_depths_average_four_whole_weeks(self) -> None:
+        days = [1] * 7 * (profile.WEEKS + 3)
+        self.assertEqual(profile.depths(days), [7.0] * profile.WEEKS)
+        days[-1] += 28
+        self.assertEqual(profile.depths(days)[-2:], [7.0, 14.0])
 
-    def test_rendered_svgs_are_static_images(self) -> None:
-        snapshot = {
-            "name": "Jonah Kowall",
-            "created": "2026-10-01",
-            "today": "2026-10-05",
-            "stars_earned": 8,
-            "commits_last_year": 1333,
-            "pull_requests": 595,
-            "issues": 165,
-            "contributed_to": 20,
-            "reviews_last_year": 269,
-            "followers": 91,
-            "repo_stars": [
-                {
-                    "owner": "jaegertracing",
-                    "repo": "jaeger",
-                    "file": "stars-jaeger.svg",
-                    "stars": 23278,
-                }
-            ],
-            "languages": [
-                {"name": "C", "bytes": 800, "color": "#555555"},
-                {"name": "TypeScript", "bytes": 200, "color": "#3178c6"},
-            ],
-            "contributions": {
-                "2026-10-01": 1,
-                "2026-10-02": 2,
-                "2026-10-03": 0,
-                "2026-10-04": 4,
-                "2026-10-05": 5,
-            },
-        }
-        images = profile.render_all(snapshot)
-        self.assertIn("github-stats.svg", images)
-        self.assertIn("github-streak.svg", images)
-        self.assertIn("top-languages.svg", images)
-        joined = "\n".join(images.values())
-        self.assertNotIn("<style", joined)
-        self.assertNotIn("<script", joined)
-        self.assertNotIn("opacity:0", joined.replace(" ", ""))
-        badge = images["stars-jaeger.svg"]
-        self.assertIn(">23k<", badge)
-        self.assertIn("23,278 stars", badge)
-        root = ET.fromstring(images["github-stats.svg"])
-        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
-        self.assertIn("A-", images["github-stats.svg"])
-        self.assertIn("Total Contributions", images["github-streak.svg"])
-        self.assertIn("TypeScript 20.00%", images["top-languages.svg"])
-        self.assertIn("@JKOWALL", images["badge-x.svg"])
-        self.assertIn("CONNECT", images["badge-linkedin.svg"])
-        self.assertIn("JKOWALL@KOWALL.NET", images["badge-email.svg"])
-        self.assertNotIn("data:image", images["badge-x.svg"])
-        self.assertNotIn("data:image", images["badge-email.svg"])
+    def test_deepest_point_ends_on_the_last_day_of_its_week(self) -> None:
+        depth = [1.0] * profile.WEEKS
+        depth[47] = 276.0
+        self.assertEqual(profile.deepest_point(depth, FIRST_DAY), (47, date(2026, 11, 25)))
+        self.assertEqual(
+            profile.dive_label(depth, FIRST_DAY),
+            ("276 contributions a week", "in the four weeks to November 25"),
+        )
 
-    def test_language_stats_skip_vendored_c_and_forks(self) -> None:
-        def repo(name: str, languages: dict[str, int], is_fork: bool = False) -> dict:
-            return {
-                "name": name,
-                "isFork": is_fork,
-                "languages": {
-                    "edges": [
-                        {"size": size, "node": {"name": lang, "color": "#cccccc"}}
-                        for lang, size in languages.items()
-                    ]
-                },
-            }
+    def test_scale_leaves_room_for_the_label(self) -> None:
+        for deepest in (0, 1, 7, 24, 99, 100, 276, 401, 999, 12345):
+            step, seabed = profile.scale(deepest, 0.25)
+            self.assertLessEqual(seabed / step, 4)
+            self.assertGreaterEqual(seabed * 0.75, deepest)
 
-        rows = profile.language_rows_from_repos(
-            [
-                repo("PRTG-Sensor-Hub", {"C": 59_000_000, "TypeScript": 300_000}),
-                repo("some-c-fork", {"C": 5_000_000, "C++": 200_000}, is_fork=True),
-                repo("cached-native-tree", {"C": 2_000_000, "C++": 100_000}),
-                repo("planeahead", {"TypeScript": 5_000_000, "JavaScript": 200_000}),
-                repo("underwater-photo-processing", {"Python": 80_000}),
+    def test_curve_stays_between_neighbouring_points(self) -> None:
+        points = [(0, 5), (6, 5), (13, 90), (20, 10), (27, 10), (34, 60), (41, 61)]
+        curves = re.findall(r"C[\d.-]+ ([\d.-]+) [\d.-]+ ([\d.-]+) [\d.-]+ [\d.-]+", profile.smooth_path(points))
+        self.assertEqual(len(curves), len(points) - 1)
+        for controls, (_, y1), (_, y2) in zip(curves, points, points[1:]):
+            for y in map(float, controls):
+                self.assertTrue(min(y1, y2) - 0.1 <= y <= max(y1, y2) + 0.1, (y1, y, y2))
+
+    def test_label_stays_inside_the_picture_wherever_the_deepest_point_is(self) -> None:
+        for size in (profile.WIDE, profile.PHONE):
+            for week in (0, 20, profile.WEEKS - 1):
+                depth = [3.0] * profile.WEEKS
+                depth[week] = 1234.0
+                svg = profile.dive_svg(depth, FIRST_DAY, size)
+                self.assertNotIn("<script", svg)
+                root = ET.fromstring(svg)
+                marker = root.find(f".//{SVG}circle")
+                amount, period = root.findall(f".//{SVG}g[@paint-order]/{SVG}text")
+                self.assertEqual(amount.text, "1,234 contributions a week")
+                self.assertGreater(float(amount.get("y")), float(marker.get("cy")) + size.font)
+                self.assertLess(float(period.get("y")), size.height - size.bottom)
+                half = len(period.text) * size.font * 0.26
+                self.assertGreater(float(period.get("x")) - half, 0)
+                self.assertLess(float(period.get("x")) + half, size.width)
+
+
+class JobTests(unittest.TestCase):
+    def test_fill_replaces_only_what_is_between_the_markers(self) -> None:
+        text = "before\n<!-- latest -->\nold\n<!-- /latest -->\nafter\n"
+        filled = profile.fill(text, "latest", "new")
+        self.assertEqual(filled, "before\n<!-- latest -->\n\nnew\n\n<!-- /latest -->\nafter\n")
+        self.assertEqual(profile.fill(filled, "latest", "new"), filled)
+        for broken in ("", "<!-- latest -->", "<!-- /latest --><!-- latest -->"):
+            with self.assertRaises(SystemExit):
+                profile.fill(broken, "latest", "new")
+
+    def test_calendar_with_missing_days_is_refused(self) -> None:
+        def answer(skip: int) -> dict:
+            start = FIRST_DAY - timedelta(weeks=3)
+            days = [
+                {"date": (start + timedelta(days=index)).isoformat(), "contributionCount": index}
+                for index in range(7 * (profile.WEEKS + 3))
+                if index != skip
             ]
-        )
-        names = [item["name"] for item in rows]
-        self.assertEqual(names[0], "TypeScript")
-        self.assertIn("Python", names)
-        self.assertNotIn("C", names)
-        self.assertNotIn("C++", names)
-        typescript = next(item for item in rows if item["name"] == "TypeScript")
-        self.assertEqual(typescript["bytes"], 5_000_000)
+            parts = {
+                name: {"contributionCalendar": {"weeks": [{"contributionDays": part}]}}
+                for name, part in (("before", days[:21]), ("year", days[21:]))
+            }
+            return {"data": {"user": parts}}
 
-    def test_windows_cover_the_range_without_overlap(self) -> None:
-        windows = profile.contribution_windows(date(2012, 6, 17), date(2026, 10, 11))
-        self.assertEqual(windows[0][0], date(2012, 6, 17))
-        self.assertEqual(windows[-1][1], date(2026, 10, 12))
-        for (start, end), (nxt, _) in zip(windows, windows[1:]):
-            self.assertEqual(end, nxt)
-            self.assertLess((end - start).days, 366)
-            self.assertGreater((end - start).days, 0)
+        with mock.patch.object(profile, "github_request", return_value=answer(-1)):
+            self.assertEqual(profile.fetch_days("token", FIRST_DAY), list(range(385)))
+        with mock.patch.object(profile, "github_request", return_value=answer(200)):
+            with self.assertRaises(SystemExit):
+                profile.fetch_days("token", FIRST_DAY)
+
+    def test_partial_answers_are_retried_and_refusals_are_not(self) -> None:
+        def body(value: dict) -> mock.MagicMock:
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps(value).encode()
+            return response
+
+        partial, whole = body({"incomplete_results": True}), body({"total_count": 1})
+        with mock.patch.object(profile.time, "sleep"), mock.patch.object(profile.urllib.request, "urlopen") as urlopen:
+            urlopen.side_effect = [partial, whole]
+            self.assertEqual(profile.github_request("https://api.github.com/x", None, "token"), {"total_count": 1})
+            urlopen.side_effect = [partial, partial, partial]
+            with self.assertRaises(SystemExit):
+                profile.github_request("https://api.github.com/x", None, "token")
+            urlopen.reset_mock()
+            urlopen.side_effect = urllib.error.HTTPError("https://api.github.com/x", 422, "no", {}, io.BytesIO(b"no"))
+            with self.assertRaises(SystemExit):
+                profile.github_request("https://api.github.com/x", None, "token")
+            self.assertEqual(urlopen.call_count, 1)
+
+    def test_job_updates_everything_or_nothing(self) -> None:
+        yesterday = "".join(f"<!-- {name} -->\nyesterday\n<!-- /{name} -->\n" for name in ("latest", "year"))
+        pulls = {"total_count": 2, "items": [pull(repo, 1, "fix: today", "2026-12-24") for repo in profile.REPOS]}
+        with tempfile.TemporaryDirectory() as folder:
+            readme, assets = Path(folder) / "README.md", Path(folder) / "assets"
+            readme.write_text(yesterday)
+            assets.mkdir()
+            (assets / "old-card.svg").write_text("<svg/>")
+            with (
+                mock.patch.multiple(profile, README=readme, ASSETS=assets, token=lambda: "token"),
+                mock.patch.object(profile, "fetch_days", return_value=[1] * 385),
+                mock.patch.object(profile, "fetch_pulls") as fetch_pulls,
+                mock.patch("builtins.print"),
+            ):
+                fetch_pulls.side_effect = [pulls, SystemExit("GitHub API failed")]
+                with self.assertRaises(SystemExit):
+                    profile.main()
+                self.assertEqual(readme.read_text(), yesterday)
+                self.assertEqual([path.name for path in assets.iterdir()], ["old-card.svg"])
+
+                fetch_pulls.side_effect = [pulls, pulls]
+                profile.main()
+            self.assertNotIn("yesterday", readme.read_text())
+            self.assertEqual(sorted(path.name for path in assets.iterdir()), ["year-phone.svg", "year.svg"])
+
+
+class ReadmeTests(unittest.TestCase):
+    readme = profile.README.read_text(encoding="utf-8")
+
+    def test_every_picture_is_a_file_in_the_repository(self) -> None:
+        pictures = re.findall(r'(?:src|srcset)="([^"]+)"', self.readme)
+        self.assertGreater(len(pictures), 10)
+        for picture in pictures:
+            self.assertTrue((profile.ROOT / picture).is_file(), picture)
+
+    def test_every_picture_has_a_description(self) -> None:
+        for tag in re.findall(r"<img[^>]*>", self.readme):
+            self.assertRegex(tag, r'alt="[^"]+"')
+
+    def test_markers_are_in_place(self) -> None:
+        for name in ("latest", "year"):
+            self.assertIn("\nkept\n", profile.fill(self.readme, name, "kept"))
+
+    def test_no_em_dashes(self) -> None:
+        self.assertNotIn("\u2014", self.readme)
 
 
 if __name__ == "__main__":

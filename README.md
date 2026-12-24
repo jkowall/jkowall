@@ -7,103 +7,61 @@
 </picture>
 </p>
 
-<div align="center">
+I run product and design at [Spacelift](https://spacelift.io/), work on open source projects like [Jaeger](https://www.jaegertracing.io/) and [OpenSearch](https://opensearch.org/), and build dive apps. When I'm not working, I'm usually underwater on a rebreather.
 
-### SVP of Product and Design at [Spacelift](https://spacelift.io)
+I ran infrastructure and monitoring for 15 years, covered it as an analyst at Gartner, and have built products for it since 2015.
 
-[![X](assets/badge-x.svg)](https://x.com/jkowall)
-[![LinkedIn](assets/badge-linkedin.svg)](https://linkedin.com/in/jkowall)
-[![Email](assets/badge-email.svg)](mailto:jkowall@kowall.net)
+[LinkedIn](https://linkedin.com/in/jkowall) · [X](https://x.com/jkowall) · [Instagram](https://www.instagram.com/jkowall/) · [YouTube](https://www.youtube.com/@jkowall) · [jkowall@kowall.net](mailto:jkowall@kowall.net)
 
-</div>
+### Open source
 
----
+- **[Jaeger](https://github.com/jaegertracing/jaeger)**, maintainer. I work on the platform and the [web interface](https://github.com/jaegertracing/jaeger-ui), review pull requests, and help decide what goes into each release.
+- **[OpenSearch](https://github.com/opensearch-project/OpenSearch)**, founding team and Technical Steering Committee. It does search and analytics on very large amounts of data.
+- **[OpenTelemetry](https://github.com/open-telemetry/opentelemetry-collector)**, contributor since the early days. It lets you switch monitoring tools without instrumenting your code again.
 
-## 💼 About Me
+<!-- The daily job rewrites everything between these two markers. -->
+<!-- latest -->
 
-I'm SVP of Product and Design at [Spacelift](https://spacelift.io), an infrastructure-as-code orchestration company, in Pompano Beach, FL. I own product direction across Deploy, Flows, and Spacelift Intelligence.
+In the past year I got 295 Jaeger pull requests merged and reviewed 366 by other people. The latest:
 
-Before Spacelift I was at Paessler, Aiven, and Kentik, and I was CTO at Logz.io. At AppDynamics I worked through the S-1, the IPO, and the Cisco acquisition. At Gartner I led the APM Magic Quadrant, created the NPMD Magic Quadrant, and coined the term "Network Packet Broker."
+- [Show 2.20 as 2.20 and redirect next-release-v2 to 2.dev](https://github.com/jaegertracing/documentation/pull/1230), merged December 20
+- [Distinguish permanent from retryable remote-storage write errors](https://github.com/jaegertracing/jaeger/pull/10450), merged December 13
+- [Render zero-duration traces](https://github.com/jaegertracing/jaeger-ui/pull/5089), which I reviewed, merged December 24
 
-I maintain [Jaeger](https://github.com/jaegertracing/jaeger). I was on the founding team of [OpenSearch](https://github.com/opensearch-project/OpenSearch) and sit on its technical steering committee. I have run product, design, and engineering teams of 100+ people, and I still do technical work.
+<!-- /latest -->
 
-I scuba dive reefs and wrecks and take underwater photos. The code for that is in [underwater-photo-processing](https://github.com/jkowall/underwater-photo-processing), [Barefoot-Dive](https://github.com/jkowall/Barefoot-Dive) (dive planning), and [Barefoot-Blender](https://github.com/jkowall/Barefoot-Blender) (gas blending).
+### Dive apps
 
----
+<p><a href="https://trimix-blender.com/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/blender-still.webp"><img src="art/blender.webp" width="33.3%" alt="Barefoot Blender"></picture></a><a href="https://planner.barefootdive.app/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/planner-still.webp"><img src="art/planner.webp" width="33.3%" alt="Barefoot Planner"></picture></a><a href="https://choptima.barefootdive.app/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/choptima-still.webp"><img src="art/choptima.webp" width="33.3%" alt="Barefoot Choptima"></picture></a></p>
 
-## 🏗️ Infrastructure as Code
+I wrote these because I wasn't happy with the ones on the market. All three are open source, and the web versions are free.
 
-At Spacelift I work on how teams run OpenTofu, Terraform, Pulumi, Ansible, and Kubernetes at scale: orchestration, policy, drift, and observability for IaC runs. At AWS re:Invent this year I'm talking about tracing `tofu apply`.
+- **[Barefoot Blender](https://trimix-blender.com/)** works out nitrox and trimix fills for divers and fill stations. It's on the web and the [App Store](https://apps.apple.com/us/app/barefoot-blender/id6773279505). [Code](https://github.com/jkowall/Barefoot-Blender)
+- **[Barefoot Planner](https://planner.barefootdive.app/)** plans open-circuit and rebreather dives, including bailout and gas reserves. It's on the web, not in the app stores yet. [Code](https://github.com/jkowall/Barefoot-Planner)
+- **[Barefoot Choptima](https://choptima.barefootdive.app/)** is a build and preflight checklist for the Dive Rite O2ptima CM rebreather. It's on the web and still early. [Code](https://github.com/jkowall/Barefoot-Choptima)
 
----
+<sub>Barefoot Choptima is not affiliated with or endorsed by Dive Rite; the manufacturer's current checklist is authoritative.</sub>
 
-## 🌟 Notable Projects
+I'm also working on [a tool that corrects the color](https://github.com/jkowall/underwater-photo-processing) in underwater photos. It only reads one kind of Nikon file so far, so treat it as an experiment.
 
-### [Jaeger](https://github.com/jaegertracing/jaeger) - CNCF Distributed Tracing Platform
-![Stars](assets/stars-jaeger.svg) | Open source, end-to-end distributed tracing platform
+### My last year on GitHub, as a dive
 
-Maintainer; I review PRs and help shape the roadmap and releases.
+<!-- The daily job rewrites everything between these two markers. -->
+<!-- year -->
 
-### [OpenSearch](https://github.com/opensearch-project/OpenSearch)
-![Stars](assets/stars-opensearch.svg) | Open source distributed search and analytics engine
+<p><picture>
+<source media="(max-width: 600px)" srcset="assets/year-phone.svg">
+<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 276 contributions a week, in the four weeks to November 25.">
+</picture></p>
 
-Member of the technical steering committee and part of the founding team.
+<!-- /year -->
 
-### [OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector) - CNCF Observability Framework
-![Stars](assets/stars-opentelemetry-collector.svg) | Vendor-neutral observability framework
+The deeper the line, the more I contributed that month.
 
-Community participant and contributor since the early days.
+### Where I've worked
 
-### [Jaeger UI](https://github.com/jaegertracing/jaeger-ui)
-![Stars](assets/stars-jaeger-ui.svg) | Web interface for Jaeger distributed tracing
+<p><a href="https://linkedin.com/in/jkowall"><img src="art/tanks.webp" width="100%" alt="My LinkedIn profile. Eight scuba tanks along a wall, one for each job, labeled pre-2011, Gartner, AppDynamics, Kentik, Logz.io, Aiven, Paessler, and Spacelift."></a></p>
 
-Maintainer on the Jaeger web UI.
+I'm SVP of Product and Design at Spacelift. Before that I was at Paessler and Aiven, was CTO at Logz.io and Kentik, and worked at AppDynamics, where we filed to go public and Cisco bought the company for $3.7 billion two days before the IPO. At Gartner I led the Magic Quadrant for application performance monitoring and coined the term "network packet broker."
 
----
-
-## 🛠️ Tech Stack
-
-| Category | Technologies |
-|---|---|
-| 🏗️ **Infrastructure as Code** | OpenTofu, Terraform, Pulumi, Ansible, CloudFormation |
-| 💻 **Languages** | Go, Java, JavaScript/TypeScript, Python |
-| ☁️ **Platforms** | Kubernetes, Docker, AWS, Azure, Google Cloud, Oracle Cloud |
-| 🔭 **Observability** | Jaeger, OpenTelemetry, Prometheus, Grafana, Thanos |
-| 🔍 **Search** | OpenSearch, Elasticsearch |
-| 🗄️ **Databases** | PostgreSQL, Cassandra, ClickHouse, Redis |
-| 🛠️ **Tools** | Git, CI/CD, Helm |
-
----
-
-## 📊 GitHub Stats
-
-<div align="center">
-
-![Jonah's GitHub Stats](assets/github-stats.svg)
-
-![Top Languages](assets/top-languages.svg)
-
-![GitHub Streak](assets/github-streak.svg)
-
-</div>
-
----
-
-## 🤝 Let's Connect!
-
-I'm always interested in discussing:
-- 🏗️ Infrastructure as code and platform engineering
-- 💡 Observability and monitoring strategies
-- 🌐 Open source collaboration opportunities
-- 🚀 Cloud-native architectures
-- 📈 Technology leadership and team building
-
-Feel free to reach out via [X](https://x.com/jkowall), [LinkedIn](https://linkedin.com/in/jkowall), or [email](mailto:jkowall@kowall.net)!
-
----
-
-<div align="center">
-
-![Profile Views](assets/profile-views.svg)
-
-</div>
+Latest interview: [OpenTofu, AI governance, and Run Observability](https://vmblog.com/video/spacelift-at-kubecon-na-2026-opentofu-ai-governance-run-observability-jonah-kowall-interview/), KubeCon, November 2026.
