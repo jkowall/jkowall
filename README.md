@@ -51,7 +51,7 @@ I'm also working on [a tool that corrects the color](https://github.com/jkowall/
 
 <p><picture>
 <source media="(max-width: 600px)" srcset="assets/year-phone.svg">
-<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 276 contributions a week, in the four weeks to November 25.">
+<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 452 contributions a week, in the four weeks to November 25.">
 </picture></p>
 
 <!-- /year -->
