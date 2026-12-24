@@ -41,6 +41,9 @@ ORG = "jaegertracing"
 REPOS = frozenset({"jaeger", "jaeger-ui", "documentation"})
 HIDDEN: frozenset[str] = frozenset()  # never list these, e.g. "jaeger-ui#5089"
 HOUSEKEEPING = re.compile(r"^(chore|ci|test|build|style|refactor)\b|\bbump\b", re.IGNORECASE)
+WROTE = f"author:{USER}"
+# Reviews count when a person opened the pull request, not a dependency bot.
+REVIEWED = f"reviewed-by:{USER} -author:{USER} -author:renovate-bot -author:app/dependabot"
 
 WEEKS = 52
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
@@ -228,15 +231,10 @@ def deepest_point(depth: list[float], first_day: date) -> tuple[int, date]:
     return index, first_day + timedelta(days=7 * index + 6)
 
 
-def scale(deepest: float, room: float) -> tuple[int, int]:
-    """Grid step and depth of the seabed, leaving `room` (0 to 1) free under the deepest point."""
-    needed = max(deepest, 1) / (1 - room)
-    for power in range(9):
-        for base in (1, 2, 5):
-            step = base * 10**power
-            if step * 4 >= needed:
-                return step, step * math.ceil(needed / step)
-    raise ValueError(f"no scale for {deepest}")
+def grid_step(seabed: float) -> int:
+    """The smallest round step that needs at most four lines below the surface."""
+    power = 10 ** max(0, math.floor(math.log10(seabed / 4)))
+    return next(step for step in (power, 2 * power, 5 * power, 10 * power) if step * 4 >= seabed)
 
 
 def smooth_path(points: list[tuple[float, float]]) -> str:
@@ -266,8 +264,10 @@ def dive_svg(depth: list[float], first_day: date, size: Layout) -> str:
     right_x, seabed_y = size.width - size.right, size.height - size.bottom
     plot_width, plot_height = right_x - size.left, seabed_y - size.top
     index, _ = deepest_point(depth, first_day)
-    # Nothing is ever drawn below the deepest point, so its two-line label goes there.
-    step, seabed = scale(depth[index], (1.6 * font + 1.6 * line_height) / plot_height)
+    # Nothing is ever drawn below the deepest point, so its two-line label goes
+    # there, and the seabed sits just deep enough to leave room for it.
+    label_height = 1.6 * font + 1.6 * line_height
+    seabed = max(depth[index], 4) * plot_height / (plot_height - label_height)
 
     def x_at(day: int) -> float:
         return size.left + plot_width * day / (7 * len(depth) - 1)
@@ -276,7 +276,7 @@ def dive_svg(depth: list[float], first_day: date, size: Layout) -> str:
         return size.top + plot_height * value / seabed
 
     marks = []
-    for value in range(0, seabed + 1, step):
+    for value in range(0, int(seabed) + 1, grid_step(seabed)):
         name, opacity = (f"{value:,}", 0.14) if value else ("Surface", 0.5)
         marks.append(
             f'<path d="M{size.left} {y_at(value):.1f}H{right_x}" stroke="#fff" stroke-opacity="{opacity}"/>'
@@ -354,8 +354,8 @@ def main() -> None:
     today = datetime.now(timezone.utc).date()
     first_day = today - timedelta(weeks=WEEKS)
     depth = depths(fetch_days(auth, first_day))
-    wrote = fetch_pulls(auth, today, f"author:{USER}")
-    reviewed = fetch_pulls(auth, today, f"reviewed-by:{USER} -author:{USER}")
+    wrote = fetch_pulls(auth, today, WROTE)
+    reviewed = fetch_pulls(auth, today, REVIEWED)
 
     readme = fill(README.read_text(encoding="utf-8"), "latest", pulls_block(wrote, reviewed))
     readme = fill(readme, "year", dive_block(depth, first_day))

@@ -104,11 +104,11 @@ class DiveTests(unittest.TestCase):
             ("276 contributions a week", "in the four weeks to November 25"),
         )
 
-    def test_scale_leaves_room_for_the_label(self) -> None:
-        for deepest in (0, 1, 7, 24, 99, 100, 276, 401, 999, 12345):
-            step, seabed = profile.scale(deepest, 0.25)
-            self.assertLessEqual(seabed / step, 4)
-            self.assertGreaterEqual(seabed * 0.75, deepest)
+    def test_grid_has_two_to_four_round_lines(self) -> None:
+        for seabed, step in {4: 1, 9: 5, 36: 10, 40: 10, 41: 20, 355: 100, 581: 200, 1300: 500, 9999: 5000}.items():
+            self.assertEqual(profile.grid_step(seabed), step, seabed)
+        for seabed in range(4, 5000):
+            self.assertIn(int(seabed / profile.grid_step(seabed)), (1, 2, 3, 4), seabed)
 
     def test_curve_stays_between_neighbouring_points(self) -> None:
         points = [(0, 5), (6, 5), (13, 90), (20, 10), (27, 10), (34, 60), (41, 61)]
@@ -121,7 +121,7 @@ class DiveTests(unittest.TestCase):
     def test_label_stays_inside_the_picture_wherever_the_deepest_point_is(self) -> None:
         for size in (profile.WIDE, profile.PHONE):
             for week in (0, 20, profile.WEEKS - 1):
-                depth = [3.0] * profile.WEEKS
+                depth = [0.0] * profile.WEEKS
                 depth[week] = 1234.0
                 svg = profile.dive_svg(depth, FIRST_DAY, size)
                 self.assertNotIn("<script", svg)
