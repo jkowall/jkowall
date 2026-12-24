@@ -11,7 +11,7 @@ I run product and design at [Spacelift](https://spacelift.io/), work on open sou
 
 I ran infrastructure and monitoring for 15 years, covered it as an analyst at Gartner, and have built products for it since 2015.
 
-[LinkedIn](https://linkedin.com/in/jkowall) · [X](https://x.com/jkowall) · [Instagram](https://www.instagram.com/jkowall/) · [YouTube](https://www.youtube.com/@jkowall) · [jkowall@kowall.net](mailto:jkowall@kowall.net)
+[kowall.net](https://kowall.net/) · [LinkedIn](https://linkedin.com/in/jkowall) · [X](https://x.com/jkowall) · [Instagram](https://www.instagram.com/jkowall/) · [YouTube](https://www.youtube.com/@jkowall) · [jkowall@kowall.net](mailto:jkowall@kowall.net)
 
 ### Open source
 
