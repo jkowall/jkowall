@@ -66,4 +66,5 @@ I'm SVP of Product and Design at [Spacelift](https://spacelift.io/), and I own p
 
 Before Spacelift I was at Paessler and Aiven, was CTO at Logz.io and Kentik, and worked at AppDynamics, where we filed to go public and Cisco bought the company for $3.7 billion two days before the IPO. At Gartner I led the Magic Quadrant for application performance monitoring, created the one for network performance monitoring and diagnostics, and coined the term "network packet broker."
 
-Latest interview: [OpenTofu, AI governance, and Run Observability](https://vmblog.com/video/spacelift-at-kubecon-na-2026-opentofu-ai-governance-run-observability-jonah-kowall-interview/), KubeCon, November 2026.
+- Latest talk: [Why Is My Tofu Plan Slow? Observability Built into OpenTofu](https://www.youtube.com/watch?v=k-G6-y1J0VE), OpenTofu Day at KubeCon, November 2026
+- Latest interview: [OpenTofu, AI governance, and Run Observability](https://vmblog.com/video/spacelift-at-kubecon-na-2026-opentofu-ai-governance-run-observability-jonah-kowall-interview/), KubeCon, November 2026
