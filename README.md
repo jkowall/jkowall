@@ -1,6 +1,13 @@
-<div align="center">
+<p>
+<picture>
+<source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="art/banner-phone-still.webp">
+<source media="(max-width: 600px)" srcset="art/banner-phone.svg">
+<source media="(prefers-reduced-motion: reduce)" srcset="art/banner-still.webp">
+<img src="art/banner.svg" width="100%" alt="Jonah Kowall. A rebreather diver over a coral reef, with a dive light moving across it.">
+</picture>
+</p>
 
-# 👋 Hi, I'm Jonah Kowall
+<div align="center">
 
 ### SVP of Product and Design at [Spacelift](https://spacelift.io)
 
