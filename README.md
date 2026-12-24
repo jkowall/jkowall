@@ -15,7 +15,7 @@ I ran infrastructure and monitoring for 15 years, covered it as an analyst at Ga
 
 ### Open source
 
-- **[Jaeger](https://github.com/jaegertracing/jaeger)**, maintainer. I work on the platform and the [web interface](https://github.com/jaegertracing/jaeger-ui), review pull requests, and help decide what goes into each release.
+- **[Jaeger](https://github.com/jaegertracing/jaeger)**, maintainer. It follows one request through every service it touches, so you can see which step was slow. I work on the platform and the [web interface](https://github.com/jaegertracing/jaeger-ui), review pull requests, and help decide what goes into each release.
 - **[OpenSearch](https://github.com/opensearch-project/OpenSearch)**, founding team and Technical Steering Committee. It does search and analytics on very large amounts of data.
 - **[OpenTelemetry](https://github.com/open-telemetry/opentelemetry-collector)**, contributor since the early days. It lets you switch monitoring tools without instrumenting your code again.
 
@@ -62,6 +62,8 @@ The deeper the line, the more I contributed that month.
 
 <p><a href="https://linkedin.com/in/jkowall"><img src="art/tanks.webp" width="100%" alt="My LinkedIn profile. Eight scuba tanks along a wall, one for each job, labeled pre-2011, Gartner, AppDynamics, Kentik, Logz.io, Aiven, Paessler, and Spacelift."></a></p>
 
-I'm SVP of Product and Design at Spacelift. Before that I was at Paessler and Aiven, was CTO at Logz.io and Kentik, and worked at AppDynamics, where we filed to go public and Cisco bought the company for $3.7 billion two days before the IPO. At Gartner I led the Magic Quadrant for application performance monitoring and coined the term "network packet broker."
+I'm SVP of Product and Design at [Spacelift](https://spacelift.io/), and I own product direction across Deploy, Flows, and Intelligence. I work on how teams run OpenTofu, Terraform, Pulumi, Ansible, and Kubernetes at scale: orchestration, policy, drift, and observability for IaC runs. I've run product, design, and engineering teams of 100+ people, and I still do technical work.
+
+Before Spacelift I was at Paessler and Aiven, was CTO at Logz.io and Kentik, and worked at AppDynamics, where we filed to go public and Cisco bought the company for $3.7 billion two days before the IPO. At Gartner I led the Magic Quadrant for application performance monitoring, created the one for network performance monitoring and diagnostics, and coined the term "network packet broker."
 
 Latest interview: [OpenTofu, AI governance, and Run Observability](https://vmblog.com/video/spacelift-at-kubecon-na-2026-opentofu-ai-governance-run-observability-jonah-kowall-interview/), KubeCon, November 2026.
