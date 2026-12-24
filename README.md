@@ -22,7 +22,7 @@ I ran infrastructure and monitoring for 15 years, covered it as an analyst at Ga
 <!-- The daily job rewrites everything between these two markers. -->
 <!-- latest -->
 
-In the past year I got 295 Jaeger pull requests merged and reviewed 294 by other people. The latest:
+In the past year I got 295 Jaeger pull requests merged and reviewed 294 more, not counting dependency bots. The latest:
 
 - [Show 2.20 as 2.20 and redirect next-release-v2 to 2.dev](https://github.com/jaegertracing/documentation/pull/1230), merged December 20
 - [Distinguish permanent from retryable remote-storage write errors](https://github.com/jaegertracing/jaeger/pull/10450), merged December 13

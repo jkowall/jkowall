@@ -76,11 +76,11 @@ class PullRequestTests(unittest.TestCase):
                 pull("jaeger", 10450, "fix(storage): Distinguish write errors", "2026-12-13"),
             ],
         }
-        reviewed = {"total_count": 366, "items": [pull("jaeger-ui", 5089, "fix: render traces", "2026-12-24")]}
+        reviewed = {"total_count": 294, "items": [pull("jaeger-ui", 5089, "fix: render traces", "2026-12-24")]}
         self.assertEqual(
             profile.pulls_block(wrote, reviewed),
-            "In the past year I got 1,295 Jaeger pull requests merged and reviewed 366 by other people."
-            " The latest:\n\n"
+            "In the past year I got 1,295 Jaeger pull requests merged and reviewed 294 more,"
+            " not counting dependency bots. The latest:\n\n"
             "- [Show 2.20 as 2.20](https://github.com/jaegertracing/documentation/pull/1230), merged December 20\n"
             "- [Distinguish write errors](https://github.com/jaegertracing/jaeger/pull/10450), merged December 13\n"
             "- [Render traces](https://github.com/jaegertracing/jaeger-ui/pull/5089), which I reviewed,"

@@ -42,7 +42,7 @@ REPOS = frozenset({"jaeger", "jaeger-ui", "documentation"})
 HIDDEN: frozenset[str] = frozenset()  # never list these, e.g. "jaeger-ui#5089"
 HOUSEKEEPING = re.compile(r"^(chore|ci|test|build|style|refactor)\b|\bbump\b", re.IGNORECASE)
 WROTE = f"author:{USER}"
-# Reviews count when a person opened the pull request, not a dependency bot.
+# Reviewing a dependency bot's version bump doesn't count. kowall.net leaves out the same two.
 REVIEWED = f"reviewed-by:{USER} -author:{USER} -author:renovate-bot -author:app/dependabot"
 
 WEEKS = 52
@@ -190,7 +190,8 @@ def pulls_block(wrote: dict, reviewed: dict) -> str:
     rows += [row(item, ", which I reviewed") for item in latest(reviewed["items"], 1)]
     return (
         f"In the past year I got {wrote['total_count']:,} Jaeger pull requests merged"
-        f" and reviewed {reviewed['total_count']:,} by other people. The latest:\n\n" + "\n".join(rows)
+        f" and reviewed {reviewed['total_count']:,} more, not counting dependency bots. The latest:\n\n"
+        + "\n".join(rows)
     )
 
 
