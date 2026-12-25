@@ -15,6 +15,8 @@ I ran infrastructure and monitoring for 15 years, covered it as an analyst at Ga
 
 ### Open source
 
+<p><a href="https://www.jaegertracing.io/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/jaeger-still.webp"><img src="art/jaeger.webp" width="33.3%" alt="Jaeger"></picture></a><a href="https://opensearch.org/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/opensearch-still.webp"><img src="art/opensearch.webp" width="33.3%" alt="OpenSearch"></picture></a><a href="https://opentelemetry.io/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/opentelemetry-still.webp"><img src="art/opentelemetry.webp" width="33.3%" alt="OpenTelemetry"></picture></a></p>
+
 - **[Jaeger](https://github.com/jaegertracing/jaeger)**, maintainer. It follows one request through every service it touches, so you can see which step was slow. I work on the platform and the [web interface](https://github.com/jaegertracing/jaeger-ui), review pull requests, and help decide what goes into each release.
 - **[OpenSearch](https://github.com/opensearch-project/OpenSearch)**, founding team and Technical Steering Committee. It does search and analytics on very large amounts of data.
 - **[OpenTelemetry](https://github.com/open-telemetry/opentelemetry-collector)**, contributor since the early days. It lets you switch monitoring tools without instrumenting your code again.
@@ -29,6 +31,8 @@ In the past year I got 296 Jaeger pull requests merged and reviewed 294 more, no
 - [Render zero-duration traces](https://github.com/jaegertracing/jaeger-ui/pull/5089), which I reviewed, merged December 24
 
 <!-- /latest -->
+
+<sub>The Jaeger, OpenSearch, and OpenTelemetry names and logos are trademarks of The Linux Foundation and LF Projects.</sub>
 
 ### Dive apps
 
