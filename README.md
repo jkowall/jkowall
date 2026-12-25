@@ -24,7 +24,7 @@ I ran infrastructure and monitoring for 15 years, covered it as an analyst at Ga
 <!-- The daily job rewrites everything between these two markers. -->
 <!-- latest -->
 
-In the past year I got 296 Jaeger pull requests merged and reviewed 294 more, not counting dependency bots. The latest:
+In the past year I got 294 Jaeger pull requests merged and reviewed 295 more, not counting dependency bots. The latest:
 
 - [Show 2.20 as 2.20 and redirect next-release-v2 to 2.dev](https://github.com/jaegertracing/documentation/pull/1230), merged December 20
 - [Distinguish permanent from retryable remote-storage write errors](https://github.com/jaegertracing/jaeger/pull/10450), merged December 13
@@ -55,7 +55,7 @@ I'm also working on [a tool that corrects the color](https://github.com/jkowall/
 
 <p><picture>
 <source media="(max-width: 600px)" srcset="assets/year-phone.svg">
-<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 452 contributions a week, in the four weeks to November 25.">
+<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 448 contributions a week, in the four weeks to November 26.">
 </picture></p>
 
 <!-- /year -->
