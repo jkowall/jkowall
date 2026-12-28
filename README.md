@@ -24,11 +24,11 @@ I ran infrastructure and monitoring for 15 years, covered it as an analyst at Ga
 <!-- The daily job rewrites everything between these two markers. -->
 <!-- latest -->
 
-In the past year I got 292 Jaeger pull requests merged and reviewed 301 more, not counting dependency bots. The latest:
+In the past year I got 291 Jaeger pull requests merged and reviewed 304 more, not counting dependency bots. The latest:
 
 - [Show 2.20 as 2.20 and redirect next-release-v2 to 2.dev](https://github.com/jaegertracing/documentation/pull/1230), merged December 20
 - [Distinguish permanent from retryable remote-storage write errors](https://github.com/jaegertracing/jaeger/pull/10450), merged December 13
-- [Sort span events by timestamp in ascending order](https://github.com/jaegertracing/jaeger/pull/10091), which I reviewed, merged December 27
+- [Keep all focal edges](https://github.com/jaegertracing/jaeger-ui/pull/5132), which I reviewed, merged December 28
 
 <!-- /latest -->
 
@@ -55,7 +55,7 @@ I'm also working on [a tool that corrects the color](https://github.com/jkowall/
 
 <p><picture>
 <source media="(max-width: 600px)" srcset="assets/year-phone.svg">
-<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 438 contributions a week, in the four weeks to November 28.">
+<img src="assets/year.svg" width="100%" alt="My GitHub contributions over the past year, drawn as a dive with the surface at the top. The deepest point is 447 contributions a week, in the four weeks to November 29.">
 </picture></p>
 
 <!-- /year -->
